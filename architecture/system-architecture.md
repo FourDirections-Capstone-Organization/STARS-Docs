@@ -1,6 +1,6 @@
-# System Architecture
+# System Architecture & Request Pipeline
 
-STARS follows a decoupled client–server architecture separating presentation (`frontend/`), application logic and API contracts (`backend/`), relational persistence (`PostgreSQL 16`), and external machine-to-machine (M2M) integrations.
+STARS is structured as a decoupled three-tier web application separating the browser SPA (`frontend/`), the REST API and domain services (`backend/`), relational persistence (`PostgreSQL 16`), and external machine-to-machine (M2M) integrations.
 
 ---
 
@@ -10,8 +10,8 @@ STARS follows a decoupled client–server architecture separating presentation (
 ┌────────────────────────────────────────────────────────┐
 │                     STARS FRONTEND                     │
 │     React 18 + TypeScript + Vite 8 SPA (Nginx)         │
-│   - Tailwind / MUI / Recharts   - React Router 7       │
-│   - Axios Token Interceptor     - Inactivity Watcher   │
+│   - MUI / Recharts / Tabler     - React Router 7       │
+│   - Axios Single-Flight Refresh - Inactivity Watcher   │
 └───────────────────────────┬────────────────────────────┘
                             │ HTTPS (REST API / JSON)
                             ▼
@@ -29,57 +29,78 @@ STARS follows a decoupled client–server architecture separating presentation (
 ┌───────────────────┐ ┌───────────────────┐ ┌─────────────────────────┐
 │   PostgreSQL 16   │ │  Groq Cloud API   │ │  External Integrations  │
 │ (Relational OLTP) │ │ (LLaMA 3.3 70B)   │ │ - Speedex Central SSO   │
-│ - Composite Index │ │ - Suitability     │ │ - DMS API & Webhooks    │
-│ - Connection Pool │ │ - SLA Risk        │ │ - FOMS AR & Ledger Sync │
+│ - 36 Domain Tables│ │ - Suitability     │ │ - DMS API & Webhooks    │
+│ - Composite Index │ │ - SLA Risk        │ │ - FOMS AR & Ledger Sync │
 └───────────────────┘ └───────────────────┘ └─────────────────────────┘
 ```
 
 ---
 
+## ASP.NET Core 9 Middleware Pipeline (`backend/Program.cs`)
+
+Every incoming HTTP request traverses the middleware pipeline in the following deterministic order:
+
+1. **Diagnostic & Health Endpoints:** `/`, `/api/health/live`, and `/api/health` are mapped before authentication to support Azure App Service liveness/readiness probes.
+2. **Environment-Specific Middleware:**
+   * `Development`: Maps OpenAPI (`MapOpenApi()`) and interactive **Scalar** docs (`MapScalarApiReference()`).
+   * `Production`: Enforces `UseHsts()` and `UseHttpsRedirection()`.
+3. **Security Headers (`app.UseSecurityHeaders()`):** Injects `X-Frame-Options`, `X-Content-Type-Options`, `Content-Security-Policy`, `X-Permitted-Cross-Domain-Policies`, and `Cross-Origin-Opener-Policy`.
+4. **Response Compression (`app.UseResponseCompression()`):** Applies Brotli and Gzip (`CompressionLevel.Fastest`).
+5. **Global Exception Handler (`app.UseExceptionHandler(...)`):** Logs unhandled exceptions server-side and returns a sanitized `ApiResponseDTO<object>.Failure(...)` JSON payload (`HTTP 500`) without exposing stack traces.
+6. **CORS Policy (`app.UseCors("AllowFrontend")`):** Evaluates request origins against `CorsPolicyHelper.IsOriginAllowed(...)` with credential support.
+7. **Rate Limiter (`app.UseRateLimiter()`):** Enforces sliding-window quotas on decorated authentication endpoints (`AuthRateLimit`).
+8. **Authentication (`app.UseAuthentication()`):** Validates Bearer JWT signatures, issuer, audience, and lifetime (`ClockSkew = TimeSpan.Zero`).
+9. **Audit Access Logging (`app.UseAuditLogAccessLogging()`):** Records authenticated access to sensitive endpoints.
+10. **Authorization (`app.UseAuthorization()`):** Evaluates claims-based policies configured in `AuthorizationPolicies.ConfigurePolicies(...)`.
+11. **Session Timeout Guard (`app.UseSessionTimeout(sessionSettings)`):** Validates active session state via `ISessionStateCache` (`MemorySessionStateCache`), returning `401` with `SESSION_TERMINATED`, `SESSION_TIMEOUT`, or `SESSION_SUPERSEDED` codes when invalidated.
+12. **Controller Routing (`app.MapControllers()`):** Dispatches to the 31 REST controllers with `JsonStringEnumConverter` and `ReferenceHandler.IgnoreCycles`.
+
+---
+
+## Application Startup & Seeding Sequence
+
+During startup (`backend/Program.cs`), the backend executes a non-crashing bootstrap sequence inside a scoped service provider:
+
+1. **Idempotent Schema Verification:** `DatabaseStartupDdl.ApplyStartupDdlAsync(db)` ensures integration tables, KPI configurations, and multi-system user columns exist.
+2. **EF Core Migrations:** `db.Database.MigrateAsync()` applies pending migrations from `backend/Migrations/`.
+3. **Canonical Reference Data Seeding:**
+   * `IDepartmentService.SeedDefaultDepartmentsAsync()` and `SeedDefaultPositionsAsync()`
+   * `INotificationSettingsService.SeedDefaultSettingsAsync()`
+   * `KpiDefaultSeeder.SeedDefaultKpiConfigurationAsync(db)`
+4. **Background Workers:** Registers `BiomarkerScanService` as a hosted service (`AddHostedService<BiomarkerScanService>`) for periodic workload and SLA risk evaluation.
+
+---
+
 ## Technology Stack
 
-| Layer | Technology | Version / Notes |
+| Layer | Technology | Version / Configuration |
 | :--- | :--- | :--- |
 | **Backend Runtime** | ASP.NET Core Web API | `.NET 9.0` (`net9.0`), C# |
-| **ORM & Data Access** | Entity Framework Core + Npgsql | `9.0.3`, `AddDbContextPool` (size `80`) |
+| **ORM & Data Access** | Entity Framework Core + Npgsql | `9.0.3`, `AddDbContextPool<AppDbContext>(poolSize: 80)` |
 | **Database** | PostgreSQL | `16` (`postgres:16-alpine` locally; Azure Flexible Server in production) |
 | **Frontend Framework** | React & TypeScript | React `18.3.1`, TypeScript `5.6.0`, Vite `8.0.9` (`@vitejs/plugin-react-swc`) |
 | **Routing & HTTP** | React Router & Axios | `react-router-dom 7.14.1`, `axios 1.16.1` |
-| **UI & Charts** | MUI, Emotion, Recharts, Lucide / Tabler | `@mui/material 9.3.1`, `recharts 3.8.1`, `lucide-react 1.9.0` |
-| **Document Generation** | QuestPDF (Server) / jsPDF + html2canvas (Client) / ClosedXML | Server PDF (`2026.7.1`), Excel export (`0.105.0`), client PDF (`4.2.1`) |
+| **UI & Charts** | MUI, Emotion, Recharts, Lucide / Tabler | `@mui/material 9.3.1`, `@mui/x-date-pickers 9.11.0`, `recharts 3.8.1` |
+| **Document Generation** | QuestPDF / ClosedXML / jsPDF | QuestPDF `2026.7.1`, ClosedXML `0.105.0`, jsPDF `4.2.1` + `html2canvas 1.4.1` |
 | **Email Transport** | MailKit | `4.16.0` |
-| **API Specification** | OpenAPI & Scalar | `Microsoft.AspNetCore.OpenApi 9.0.17`, `Scalar.AspNetCore 2.16.5` |
-| **AI / LLM** | Groq Cloud API | `llama-3.3-70b-versatile` with local heuristic fallback |
-| **Containerization** | Docker & Docker Compose | Multi-stage `Dockerfile` running as non-root `appuser` |
+| **API Documentation** | Microsoft.AspNetCore.OpenApi + Scalar | OpenAPI `9.0.17`, Scalar `2.16.5` |
+| **AI / LLM** | Groq Cloud API | `llama-3.3-70b-versatile` + `SuitabilityFallbackGenerator` |
 
 ---
 
-## Backend Module Structure (`backend/`)
+## Backend Domain Modules (`backend/Modules/`)
 
-The backend organizes business logic into 12 domain modules under `backend/Modules/` exposed through 31 REST controllers under `backend/Controllers/`:
-
-| Module Directory | Responsibility |
+| Module Directory | Scope |
 | :--- | :--- |
-| `backend/Modules/Analytics/` | Operational analytics, biomarker scanning, and SLA risk evaluation |
-| `backend/Modules/AuthenticationAndCredentials/` | JWT issuance, refresh token hashing, password reset, email verification, and SSO |
-| `backend/Modules/DmsIntegration/` | Outbound DMS order dispatch, inbound status webhook processing, POD retrieval |
-| `backend/Modules/Email/` | MailKit SMTP dispatching and notification templates |
-| `backend/Modules/FomsIntegration/` | Accounts receivable ledger sync, invoice endorsements, liquidation corrections |
-| `backend/Modules/Notifications/` | Real-time user alerts and per-user notification preference management |
-| `backend/Modules/OrganizationalStructure/` | Department hierarchy, teams, job positions, and employee transfers |
-| `backend/Modules/PerformanceEvaluation/` | Evaluation cycles, templates, 360 scorecards, and QuestPDF report generation |
-| `backend/Modules/RoleBasedAccessControl/` | Role definitions, claim-based policies, and permission enforcement |
-| `backend/Modules/TaskManagement/` | Task FSM, subtasks, attachments, comments, templates, and duplicate detection |
-| `backend/Modules/UserAccountManagement/` | User provisioning, 201 employee profiles, deactivation, and archiving |
-| `backend/Modules/Utilities/` | Shared helpers including `CorsPolicyHelper.cs`, `TokenHasher.cs`, `FileSignatureValidator.cs` |
-
----
-
-## Frontend Application Structure (`frontend/src/`)
-
-The React SPA separates role-specific workspaces, reusable UI components, and typed API service clients:
-
-* **`frontend/src/Pages/`**: Role-scoped dashboards (`SystemAdmin_Dashboard`, `OpAdmin_Dashboard`, `OpEmployee_Dashboard`), `EmergingTechAI`, and authentication flows (`login_page`, `onboarding_page`, `email_verification_page`, `forgotpassword_page`, `resetpassword_page`, `set_password_page`, `change_password`, `account_locked`).
-* **`frontend/src/services/`**: Typed API clients and utilities (`aiService.ts`, `analyticsService.ts`, `employeeDashboardService.ts`, `kpiService.ts`, `performanceEvaluationService.ts`, `suitabilityCache.ts`, `taskTitleUtils.ts`).
-* **`frontend/src/components/`**: Shared Kanban boards, modals, navigation headers, filters, and Recharts visualizations.
-* **`frontend/src/config/` & `frontend/src/utils/`**: Environment configuration, Axios interceptors, and cross-tab session synchronization.
+| `Analytics` | Operational metrics, SLA risk calculation, `BiomarkerScanService` |
+| `AuthenticationAndCredentials` | JWT issuance, `MemorySessionStateCache`, password lifecycle, SSO handshake |
+| `DmsIntegration` | Outbound delivery dispatch, inbound status webhook, POD streaming |
+| `Email` | `EmailService` (MailKit SMTP) and transactional templates |
+| `FomsIntegration` | Accounts receivable sync, invoice endorsements, liquidation workflows |
+| `Notifications` | Notification dispatch and per-user preference settings |
+| `OrganizationalStructure` | Departments, teams, job positions, hierarchy trees, transfers |
+| `PerformanceEvaluation` | Evaluation templates, 360 reviews, AI development plans, QuestPDF scorecards |
+| `RoleBasedAccessControl` | Role definitions and `AuthorizationPolicies` |
+| `TaskManagement` | Task FSM, subtasks, attachments, comments, templates, Groq suitability, duplicate detection |
+| `UserAccountManagement` | Employee 201 administration, credential provisioning, deactivation/archiving |
+| `Utilities` | `CorsPolicyHelper.cs`, `TokenHasher.cs`, `FileSignatureValidator.cs` |

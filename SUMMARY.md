@@ -7,10 +7,12 @@
 * [Installation & Local Setup](getting-started/prerequisites-and-setup.md)
 * [Environment Configuration](getting-started/environment-configuration.md)
 
-## Architecture & Modules
+## Architecture & Design
 
-* [System Architecture](architecture/system-architecture.md)
+* [System Architecture & Request Pipeline](architecture/system-architecture.md)
+* [Database Schema & Data Model](architecture/database-schema.md)
 * [Core Functional Modules](architecture/core-modules.md)
+* [Frontend SPA Architecture](architecture/frontend-architecture.md)
 
 ## Technical Reference
 
@@ -21,3 +23,4 @@
 
 * [Security & OWASP Controls](operations/security-and-hardening.md)
 * [Testing, CI/CD & Cloud Deployment](operations/testing-and-ci-cd.md)
+* [Troubleshooting & Operational Runbook](operations/troubleshooting-and-runbook.md)

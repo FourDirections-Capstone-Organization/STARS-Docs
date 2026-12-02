@@ -1,82 +1,102 @@
 # REST API Reference
 
-The STARS backend exposes a RESTful JSON API built with ASP.NET Core 9. Interactive OpenAPI 3.0 documentation and live request testing are available via **Scalar** when running locally:
+The STARS backend exposes a RESTful JSON API built on **ASP.NET Core 9** with string-serialized enums (`JsonStringEnumConverter`) and cycle-safe serialization (`ReferenceHandler.IgnoreCycles`).
 
-{% code title="Interactive OpenAPI Endpoint" %}
+When running in `Development`, interactive OpenAPI 3.0 documentation and live Bearer-authenticated request execution are served via **Scalar** at:
+
 ```text
 http://localhost:5100/scalar/v1
 ```
-{% endcode %}
 
 ---
 
-## Authentication & Authorization
+## Authentication, Rate Limits & Health Probes
 
-* **Scheme:** Bearer JWT (`Authorization: Bearer <access_token>`) issued via `AuthController.cs`.
-* **RBAC Enforcement:** Endpoints enforce claims-based role policies (`System Manager`, `Coordinator`, `Dispatcher`, `Encoder`, `Courier`) and department-scoped ownership checks.
-* **Rate Limiting:** Sensitive authentication endpoints (`POST /api/auth/login` and `EmailVerificationController.cs`) apply a sliding-window rate limiter (`AuthRateLimit`: **30 requests/minute per IP**, queue limit `10`), returning HTTP `429 Too Many Requests` when exceeded.
-* **Session Timeout:** `SessionTimeoutMiddleware.cs` validates active session timestamps and returns HTTP `401 Unauthorized` (`SESSION_TERMINATED`) for expired or revoked sessions.
+* **Bearer JWT:** Include `Authorization: Bearer <access_token>` on all protected routes. Token lifetime validation enforces `ClockSkew = TimeSpan.Zero`.
+* **Sliding-Window Rate Limit (`AuthRateLimit`):** Applied to `POST /api/auth/login` and `EmailVerificationController.cs` (`30 requests/minute` per IP, queue limit `10`, returning `HTTP 429`).
+* **Diagnostic & Health Endpoints (`backend/Program.cs`):**
 
----
-
-## Health Probes
-
-| Method | Endpoint | Behavior |
+| Method | Route | Behavior |
 | :--- | :--- | :--- |
-| `GET` | `/api/health/live` | Fast liveness check with zero database I/O for Azure App Service probes. |
-| `GET` | `/api/health` | Readiness check backed by `IMemoryCache` (`10s` TTL) to protect the PostgreSQL connection pool during traffic spikes. |
+| `GET` | `/` | Service metadata (`service`, `status`, `environment`, `timestamp`). |
+| `GET` | `/api/health/live` | Zero-DB liveness probe for Azure App Service. |
+| `GET` | `/api/health` | Readiness probe cached for `10s` in `IMemoryCache`; verifies PostgreSQL connectivity and FOMS table readiness. |
 
 ---
 
-## Controller Inventory (`backend/Controllers/`)
+## Endpoint Reference by Domain
 
-### Authentication, Users & Organization
+### 1. Authentication & Onboarding (`AuthController.cs`, `EmailVerificationController.cs`)
 
-| Controller | Primary Responsibility |
-| :--- | :--- |
-| `AuthController.cs` | Login, JWT refresh, logout, password change/reset, and SSO token exchange |
-| `EmailVerificationController.cs` | Rate-limited email verification token issuance and confirmation |
-| `UserController.cs` | User CRUD, multi-system provisioning, deactivation, and archiving |
-| `ProfileController.cs` | Authenticated user profile updates (with non-manager field stripping) |
-| `RoleController.cs` | Role listing and permission mapping |
-| `DepartmentController.cs` | Department management and scoped queries |
-| `TeamController.cs` | Team roster creation and membership management |
-| `JobPositionController.cs` | Job title definitions and assignments |
-| `HierarchyController.cs` | Organizational tree retrieval |
-| `TransferController.cs` | Cross-department employee transfer requests and approvals |
+| Method | Route | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | Authenticates user credentials and issues JWT + refresh token. |
+| `POST` | `/api/auth/refresh-token` | Rotates access token using an active refresh token. |
+| `POST` | `/api/auth/logout` | Terminates active session and revokes refresh token. |
+| `GET` | `/api/auth/me` | Returns authenticated user profile and active claims. |
+| `GET` | `/api/auth/ping` | Lightweight authenticated session heartbeat. |
+| `POST` | `/api/auth/change-password` | Changes password and immediately revokes active refresh tokens. |
+| `POST` | `/api/auth/forgot-password` | Dispatches password reset link (anti-enumeration uniform response). |
+| `POST` | `/api/auth/reset-password` | Completes password reset using SHA-256 verified token. |
+| `POST` | `/api/auth/verify-password` | Re-verifies current password before sensitive actions. |
+| `POST` | `/api/auth/accept-terms` | Records Terms & Conditions acceptance. |
+| `GET` | `/api/auth/onboarding-status/{employeeNumber}` | Checks employee onboarding completion state. |
+| `POST` | `/api/auth/complete-onboarding` | Finalizes initial account onboarding. |
+| `POST` | `/api/email-verification/verify` | Verifies email confirmation token. |
+| `POST` | `/api/email-verification/resend` | Re-sends verification email (rate-limited, Origin/Referer validated). |
+| `POST` | `/api/email-verification/admin-resend/{userId}` | Manager-triggered verification email resend. |
+| `GET` | `/api/email-verification/status/{userId}` | Retrieves email verification state for a user. |
 
-### Task Management & Collaboration
+---
 
-| Controller | Primary Responsibility |
-| :--- | :--- |
-| `TaskController.cs` | Task CRUD, FSM state transitions, approvals, and push-back workflows |
-| `TaskCommentController.cs` | Threaded comments, soft deletion, and comment attachment downloads |
-| `AttachmentController.cs` | Task attachment upload (magic-byte validated) and BOLA-protected streaming |
-| `TaskTemplateController.cs` | Reusable department-scoped task blueprints |
-| `DuplicateController.cs` | Levenshtein token similarity checks to prevent duplicate task creation |
-| `AnnouncementController.cs` | Organization-wide and department announcements |
-| `NotificationController.cs` | In-app notification feed and read-state management |
-| `NotificationSettingsController.cs` | Per-user notification preferences |
+### 2. Users, Roles & Organization (`UserController`, `ProfileController`, `RoleController`, `DepartmentController`, `TeamController`, `JobPositionController`, `HierarchyController`, `TransferController`)
 
-### AI, Analytics, Performance & Reporting
+| Method | Route | Description |
+| :--- | :--- | :--- |
+| `POST` | `/api/user/register` | Provisions a new employee account (`AllowedSystems` scoped). |
+| `GET` / `PUT` | `/api/user`, `/api/user/{id}` | Lists users or updates user records. |
+| `GET` | `/api/user/employee-number/{employeeNumber}` | Looks up employee by canonical employee number. |
+| `GET` | `/api/user/next-employee-number` | Generates the next sequential employee number. |
+| `POST` | `/api/user/{id}/resend-credentials` | Re-dispatches temporary login credentials (redacted in logs). |
+| `PATCH` | `/api/user/{id}/deactivate` / `activate` | Soft-deactivates (revoking sessions) or reactivates an account. |
+| `PUT` | `/api/profile/update-profile` | Self-service profile update (non-manager privileged fields stripped). |
+| `GET` | `/api/role`, `/api/role/my-permissions` | Lists roles and retrieves caller permission set. |
+| `PATCH` | `/api/role/user/{userId}/role` | Updates assigned role for a user. |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/department`, `/api/department/rosters` | Department CRUD, rosters, and employee assignment (`POST /api/department/assign`). |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/team`, `/api/team/{id}/members`, `/api/team/{id}/workload` | Team management, member reassignment, and team workload queries. |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/job-positions` | Job position CRUD. |
+| `GET` | `/api/hierarchy/structure`, `/api/hierarchy/employee/{id}/dashboard` | Organizational tree, search, and employee hierarchy dashboard. |
+| `POST` | `/api/transfer/{userId}` | Executes cross-department employee transfer. |
 
-| Controller | Primary Responsibility |
-| :--- | :--- |
-| `SuitabilityController.cs` | Multi-factor employee suitability scoring and Groq LLM rationale |
-| `RecommendationController.cs` | Task assignment recommendations |
-| `ExpertSystemConfigController.cs` | Configuration of scoring weights and recommendation parameters |
-| `AnalyticsBiomarkerController.cs` | Biomarker thresholds and automated workload anomaly scans |
-| `SlaRiskController.cs` | SLA risk predictions and early-warning metrics |
-| `DashboardController.cs` | Aggregated operational dashboard KPIs and summaries |
-| `KpiController.cs` | Custom KPI formulas (`SafeFormulaParser`) and variable registry |
-| `PerformanceEvaluationController.cs` | Evaluation cycles, templates, submissions, and 360 scorecards |
-| `ReportController.cs` | Server-side PDF (QuestPDF) and Excel (ClosedXML) report exports |
-| `AuditLogController.cs` | Immutable operational audit trail queries |
+---
 
-### External Integrations
+### 3. Tasks, Comments, Attachments & Templates (`TaskController`, `TaskCommentController`, `AttachmentController`, `TaskTemplateController`, `DuplicateController`)
 
-| Controller | Primary Responsibility |
-| :--- | :--- |
-| `DmsIntegrationController.cs` | Outbound delivery dispatch, inbound status webhook (`POST /api/integration/dms/status`), and POD retrieval |
-| `FomsIntegrationController.cs` | Accounts receivable ledger sync, invoice endorsements, and liquidation corrections |
-| `FomsExportController.cs` | Financial report exports and reconciliation summaries |
+| Method | Route | Description |
+| :--- | :--- | :--- |
+| `POST` / `GET` / `PUT` / `DELETE` | `/api/task`, `/api/task/{id}` | Task creation, filtered listing, detail retrieval, update, and soft delete. |
+| `GET` | `/api/task/assignable-users` | Returns eligible assignees for task allocation. |
+| `PATCH` | `/api/task/{id}/status`, `progress`, `review`, `hold`, `resume`, `cancel`, `restore` | Executes FSM state transitions, approvals/push-backs, and bin restoration. |
+| `GET` / `DELETE` | `/api/task/bin-records/{userId?}`, `/api/task/empty-bin/{userId?}` | Soft-deleted recycle bin retrieval and permanent purge. |
+| `POST` / `GET` / `PUT` / `DELETE` | `/api/tasks/{taskId}/comments` | Threaded task comments and attachment streaming (`{commentId}/attachments/{attachmentId}/download`). |
+| `POST` / `GET` / `DELETE` | `/api/tasks/{taskId}/attachments`, `/api/attachments/{id}/download` | Magic-byte validated file upload and BOLA-guarded download. |
+| `POST` / `GET` / `PUT` / `DELETE` | `/api/tasktemplate`, `/api/tasktemplate/{id}/deploy` | Department task blueprint management and one-click deployment. |
+| `POST` | `/api/duplicate/check`, `/api/duplicate/decision` | Levenshtein similarity duplicate check and coordinator override decision. |
+
+---
+
+### 4. AI Suitability, SLA Risk, KPIs, Evaluations & Reporting
+
+| Method | Route | Description |
+| :--- | :--- | :--- |
+| `GET` | `/api/tasks/{taskId}/suitability`, `/api/suitability/preview` | Computes multi-factor candidate suitability scores. |
+| `GET` | `/api/tasks/{taskId}/suitability/{employeeId}/explain` | Generates Groq LLM (or heuristic fallback) suitability rationale. |
+| `GET` | `/api/tasks/{taskId}/sla-risk`, `/api/tasks/{taskId}/sla-risk/explain` | Computes SLA risk score and natural-language risk explanation. |
+| `GET` / `POST` | `/api/analytics/biomarker/latest`, `history`, `trigger-scan` | Retrieves or triggers `BiomarkerScanService` workload scans. |
+| `GET` / `PUT` | `/api/admin/expert-system/config` | Manages AI suitability weighting parameters. |
+| `GET` | `/api/dashboard/metrics`, `workload/department`, `employee-availability` | Operational dashboard aggregates and availability metrics. |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/kpi/configurations`, `/api/kpi/evaluate`, `/api/kpi/scorecard`, `/api/kpi/formula/test` | Custom KPI formulas, variable registry (`/api/kpi/variables`), scorecards, and exports. |
+| `GET` / `POST` / `PUT` / `DELETE` | `/api/performance/templates`, `/api/performance/reviews`, `ratings`, `transition`, `ai-recommend`, `development-plan` | 360 performance evaluation lifecycle, AI recommendations, development plans, and CSV/PDF export. |
+| `GET` / `POST` | `/api/reports/kpi`, `performance`, `task-completion`, `operational-summary`, `financial`, `export` | Server-side PDF (QuestPDF) and Excel (ClosedXML) reporting endpoints. |
+| `GET` / `POST` | `/api/audit-logs`, `/api/audit-logs/my`, `/api/audit-logs/{id}/export` | Operational audit log queries and exports. |
+| `GET` / `POST` / `PATCH` | `/api/notification`, `/api/notificationsettings`, `/api/announcement` | In-app notifications, preferences, and organization announcements. |
