@@ -72,6 +72,7 @@ Implemented in `backend/Modules/FomsIntegration/`, `backend/Controllers/FomsInte
 
 ## 3. Speedex Central Single Sign-On (SSO)
 
+* **Unified Portal & Login:** Hosted at [https://speedex-system.vercel.app/](https://speedex-system.vercel.app/) ([`Hermione-Benitez/Capstone-Frontend-Integration`](https://github.com/Hermione-Benitez/Capstone-Frontend-Integration)).
 * **Multi-System Access Control:** Accounts carry `AllowedSystems` claims controlling access across STARS, DMS, and FOMS.
 * **Inbound Auth Handshake:** `bootstrapIncomingAuth` exchanges portal SSO tokens for STARS JWT credentials on cross-system navigation.
 * **Cross-Tab & Logout Synchronization:** `AuthSyncWatcher` propagates sign-out events across browser tabs, while `frontend/src/main.tsx` redirects terminated or timed-out sessions back to Speedex Central SSO (`?action=logout&reason=...&system=stars`).

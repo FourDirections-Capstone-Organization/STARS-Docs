@@ -21,7 +21,8 @@ The system consists of an **ASP.NET Core 9 Web API** (`backend/`) backed by **Po
 
 ## Quick Links
 
-* **Source Repository:** [FourDirections-Capstone-Organization/STARS](https://github.com/FourDirections-Capstone-Organization/STARS)
+* **Unified Portal & Central Login (Speedex System):** [https://speedex-system.vercel.app/](https://speedex-system.vercel.app/) ([Repository: Hermione-Benitez/Capstone-Frontend-Integration](https://github.com/Hermione-Benitez/Capstone-Frontend-Integration))
+* **STARS Source Repository:** [FourDirections-Capstone-Organization/STARS](https://github.com/FourDirections-Capstone-Organization/STARS)
 * **CI/CD Pipeline Dashboard:** [STARS CI/CD Observability](https://fourdirections-capstone-organization.github.io/stars-cicd-dashboard/)
 * **Interactive OpenAPI Docs (Local):** `http://localhost:5100/scalar/v1`
 
