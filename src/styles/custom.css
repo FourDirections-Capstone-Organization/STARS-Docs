@@ -68,6 +68,11 @@ header.header {
 }
 
 /* Splash hero polish */
+.hero img {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+}
 .hero h1 {
   background: linear-gradient(135deg, #ffffff 25%, #93c5fd 75%, #c4b5fd 100%);
   -webkit-background-clip: text;
