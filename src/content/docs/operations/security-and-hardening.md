@@ -1,4 +1,7 @@
-# Security & OWASP Controls
+﻿---
+title: "Security & OWASP Controls"
+description: "STARS technical documentation — Security & OWASP Controls"
+---
 
 STARS implements defense-in-depth controls aligned with the **OWASP Top 10**, **OWASP API Security Top 10 (2023)**, and **CWE** standards across all 31 API controllers and 12 backend modules.
 
@@ -21,6 +24,7 @@ STARS implements defense-in-depth controls aligned with the **OWASP Top 10**, **
 | **Error Sanitization** | `CWE-209` | Global exception middleware suppresses stack traces and database errors in `Production`. |
 | **Container & Secrets Hygiene** | `CWE-798`, `CWE-1188` | Secrets are bound exclusively via environment variables; the production multi-stage `Dockerfile` executes as unprivileged `appuser`. |
 
-{% hint style="success" %}
+:::tip
 All 21 evaluated security domains are verified by automated backend unit/integration tests and dependency audits (`npm audit` reports `0` vulnerabilities).
-{% endhint %}
+:::
+

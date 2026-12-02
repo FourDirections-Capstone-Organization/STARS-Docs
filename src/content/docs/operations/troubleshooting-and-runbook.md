@@ -1,4 +1,7 @@
-# Troubleshooting & Operational Runbook
+﻿---
+title: "Troubleshooting & Operational Runbook"
+description: "STARS technical documentation — Troubleshooting & Operational Runbook"
+---
 
 This runbook documents common startup, authentication, and integration failure modes observed in STARS and their verified resolutions based on `backend/Program.cs` and `frontend/src/main.tsx`.
 
@@ -33,10 +36,8 @@ This runbook documents common startup, authentication, and integration failure m
 Use the built-in diagnostic endpoints to isolate container health versus database connectivity:
 
 ```powershell
-# 1. Verify Kestrel process is alive (zero DB impact)
 Invoke-RestMethod http://localhost:5100/api/health/live
 
-# 2. Verify PostgreSQL connectivity and FOMS schema readiness (cached 10s)
 Invoke-RestMethod http://localhost:5100/api/health
 ```
 
@@ -60,3 +61,4 @@ Invoke-RestMethod http://localhost:5100/api/health
 * **Blocked Frontend Origin:** `CorsPolicyHelper.cs` rejects origins outside the canonical whitelist (wildcards are disabled). In local development, verify `ASPNETCORE_ENVIRONMENT=Development` is set.
 * **Verification Email Not Sent:** Check startup logs for `[STARTUP] SMTP Configured: True`. If `False`, verify `SmtpSettings__Host`, `SmtpSettings__Username`, and `SmtpSettings__Password` are populated with non-placeholder values.
 * **File Upload Rejected (`400 Bad Request`):** `FileSignatureValidator.cs` inspects binary magic bytes rather than file extensions. Ensure uploaded files are valid PDF, PNG, JPEG, or Office Open XML documents.
+

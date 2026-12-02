@@ -1,4 +1,7 @@
-# Frontend SPA Architecture
+﻿---
+title: "Frontend SPA Architecture"
+description: "STARS technical documentation — Frontend SPA Architecture"
+---
 
 The STARS frontend (`frontend/`) is a **React 18.3 / TypeScript 5.6** Single Page Application bundled with **Vite 8.0** (`@vitejs/plugin-react-swc`) and served via **Nginx Alpine** in production.
 
@@ -46,3 +49,4 @@ All outgoing API requests attach the Bearer access token from `localStorage.getI
 3. **Concurrent Session Detection (`SESSION_SUPERSEDED`):** Invokes `notifySessionSuperseded(msg)` to display a concurrent-session warning modal when another login supersedes the active session.
 4. **Forced Termination & Inactivity (`SESSION_TERMINATED` / `SESSION_TIMEOUT`):** Clears local storage and redirects to Speedex Central SSO (`?action=logout&reason=...&system=stars`).
 5. **Single-Flight Refresh Queue:** On standard `401` access-token expiration, the interceptor sets `isRefreshing = true`, queues concurrent failed requests in `failedQueue`, exchanges `refreshToken` once via `POST /api/auth/refresh-token`, and replays queued requests with the refreshed Bearer token.
+

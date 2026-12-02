@@ -1,4 +1,7 @@
-# Core Functional Modules
+﻿---
+title: "Core Functional Modules"
+description: "STARS technical documentation — Core Functional Modules"
+---
 
 ---
 
@@ -33,13 +36,11 @@ flowchart LR
 
 STARS ranks candidate employees for task assignment using a weighted multi-factor model (`SuitabilityController.cs`, `RecommendationController.cs`):
 
-{% code title="Suitability Scoring Formula" %}
-```text
-Suitability Score = (0.35 × Workload Factor)
-                  + (0.25 × Experience Factor)
-                  + (0.40 × Recommendation Score)
+`$lang title="Suitability Scoring Formula"
+Suitability Score = (0.35 Ã— Workload Factor)
+                  + (0.25 Ã— Experience Factor)
+                  + (0.40 Ã— Recommendation Score)
 ```
-{% endcode %}
 
 * **Workload Factor (`0.35`):** Inversely proportional to the candidate's active task count (`Pending`, `InProgress`, `InReview`).
 * **Experience Factor (`0.25`):** Weighted count of historical completed tasks matching the task classification (`Routine` vs. `Special`).
@@ -75,3 +76,4 @@ Managed via `KpiController.cs`:
 
 * **Hierarchy & Teams:** `DepartmentController.cs`, `TeamController.cs`, `JobPositionController.cs`, and `HierarchyController.cs` maintain the organizational tree.
 * **Employee Administration:** `UserController.cs`, `ProfileController.cs`, and `TransferController.cs` manage digital 201 records, cross-department transfer workflows, multi-system permissions (`AllowedSystems`), and soft account archiving that preserves audit logs (`AuditLogController.cs`).
+

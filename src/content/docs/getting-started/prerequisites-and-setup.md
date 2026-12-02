@@ -1,4 +1,7 @@
-# Installation & Local Setup
+﻿---
+title: "Installation & Local Setup"
+description: "STARS technical documentation — Installation & Local Setup"
+---
 
 STARS can be run either as a containerized stack using **Docker Compose** (recommended for evaluation and full-stack development) or directly on the host machine using the **.NET 9 SDK** and **Node.js 20+**.
 
@@ -18,30 +21,23 @@ STARS can be run either as a containerized stack using **Docker Compose** (recom
 
 The root `docker-compose.yml` orchestrates four services: `db` (PostgreSQL 16), `backend` (ASP.NET Core 9), `frontend` (React SPA via Nginx), and `pgadmin`.
 
-{% code title="PowerShell — Clone and Start Stack" %}
-```powershell
+`$lang title="PowerShell â€” Clone and Start Stack"
 git clone https://github.com/FourDirections-Capstone-Organization/STARS.git
 cd STARS
 
-# Create your local environment file from the template
 Copy-Item .env.example .env
 
-# Build and start all services in detached mode
 docker compose up -d
 
-# Verify container health
 docker compose ps
 ```
-{% endcode %}
 
 To inspect service logs:
 
-{% code title="PowerShell — Stream Logs" %}
-```powershell
+`$lang title="PowerShell â€” Stream Logs"
 docker compose logs -f backend
 docker compose logs -f frontend
 ```
-{% endcode %}
 
 ---
 
@@ -49,23 +45,19 @@ docker compose logs -f frontend
 
 ### 1. Start the Backend API
 
-{% code title="PowerShell — Run ASP.NET Core 9 API" %}
-```powershell
+`$lang title="PowerShell â€” Run ASP.NET Core 9 API"
 cd backend
 dotnet restore
 dotnet run --project Backend.csproj
 ```
-{% endcode %}
 
 ### 2. Start the Frontend SPA
 
-{% code title="PowerShell — Run Vite Dev Server" %}
-```powershell
+`$lang title="PowerShell â€” Run Vite Dev Server"
 cd frontend
 npm install
 npm run dev
 ```
-{% endcode %}
 
 ---
 
@@ -78,9 +70,9 @@ npm run dev
 | **PostgreSQL 16** | `localhost:5433` | `5433:5432` | Relational database (`backend_db`) |
 | **pgAdmin 4** | `http://localhost:5050` | `5050:80` | Database administration interface |
 
-{% hint style="info" %}
+:::note
 Host port `5433` is mapped to container port `5432` in `docker-compose.yml` to prevent conflicts with any PostgreSQL instance already running locally on port `5432`. Inside the Docker network, `backend` connects to `db:5432`.
-{% endhint %}
+:::
 
 ---
 
@@ -97,6 +89,7 @@ Seeded accounts are provisioned automatically on initial startup for role-based 
 | **Encoder** | `encoder1@stars.com` | `Test@2024!Pass` | Waybill data entry and consignment encoding |
 | **Courier** | `courier1@stars.com` | `Test@2024!Pass` | Parcel deliveries, recipient sign-off, POD submission |
 
-{% hint style="warning" %}
+:::caution
 Never retain default credentials in production environments. Rotate all seeded account passwords and environment secrets prior to public deployment.
-{% endhint %}
+:::
+

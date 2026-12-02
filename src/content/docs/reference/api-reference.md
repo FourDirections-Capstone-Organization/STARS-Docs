@@ -1,4 +1,7 @@
-# REST API Reference
+﻿---
+title: "REST API Reference"
+description: "STARS technical documentation — REST API Reference"
+---
 
 The STARS backend exposes a RESTful JSON API built on **ASP.NET Core 9** with string-serialized enums (`JsonStringEnumConverter`) and cycle-safe serialization (`ReferenceHandler.IgnoreCycles`).
 
@@ -108,3 +111,4 @@ http://localhost:5100/scalar/v1
 | `GET` / `POST` | `/api/reports/kpi`, `performance`, `task-completion`, `operational-summary`, `financial`, `export` | Server-side PDF (QuestPDF) and Excel (ClosedXML) reporting endpoints. |
 | `GET` / `POST` | `/api/audit-logs`, `/api/audit-logs/my`, `/api/audit-logs/{id}/export` | Operational audit log queries and exports. |
 | `GET` / `POST` / `PATCH` | `/api/notification`, `/api/notificationsettings`, `/api/announcement` | In-app notifications, preferences, and organization announcements. |
+

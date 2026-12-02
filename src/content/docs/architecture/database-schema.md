@@ -1,4 +1,7 @@
-# Database Schema & Data Model
+﻿---
+title: "Database Schema & Data Model"
+description: "STARS technical documentation — Database Schema & Data Model"
+---
 
 STARS persists all operational, analytical, and integration state in **PostgreSQL 16** through **Entity Framework Core 9** (`backend/Data/AppDbContext.cs`).
 
@@ -75,16 +78,15 @@ STARS persists all operational, analytical, and integration state in **PostgreSQ
 ### Runtime Pool Defaults (`backend/Program.cs`)
 If not explicitly overridden in the connection string, `Program.cs` enforces the following Npgsql pool parameters alongside EF Core's `AddDbContextPool<AppDbContext>(poolSize: 80)`:
 
-{% code title="backend/Program.cs — Npgsql Connection Pool Defaults" %}
-```csharp
+`$lang title="backend/Program.cs â€” Npgsql Connection Pool Defaults"
 csb.MaxPoolSize = 75;
 csb.MinPoolSize = 10;
 csb.ConnectionLifetime = 300;
 csb.Timeout = 15;
 csb.CommandTimeout = 30;
 ```
-{% endcode %}
 
 ### Key Database Indexes
 * Composite B-Tree index on `(Status, AssignedDepartmentId, Deadline)` for high-frequency task board and dashboard filtering.
 * B-Tree indexes on `CreatedAt` and `DmsWaybillNo` for chronological sorting and inbound DMS webhook correlation.
+

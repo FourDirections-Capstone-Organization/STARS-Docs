@@ -1,4 +1,7 @@
-# External System Integrations
+﻿---
+title: "External System Integrations"
+description: "STARS technical documentation — External System Integrations"
+---
 
 STARS exchanges operational data with **DMS**, **FOMS**, and **Speedex Central SSO** over HTTPS using machine-to-machine (M2M) endpoints and unified identity claims.
 
@@ -76,3 +79,4 @@ Implemented in `backend/Modules/FomsIntegration/`, `backend/Controllers/FomsInte
 * **Multi-System Access Control:** Accounts carry `AllowedSystems` claims controlling access across STARS, DMS, and FOMS.
 * **Inbound Auth Handshake:** `bootstrapIncomingAuth` exchanges portal SSO tokens for STARS JWT credentials on cross-system navigation.
 * **Cross-Tab & Logout Synchronization:** `AuthSyncWatcher` propagates sign-out events across browser tabs, while `frontend/src/main.tsx` redirects terminated or timed-out sessions back to Speedex Central SSO (`?action=logout&reason=...&system=stars`).
+

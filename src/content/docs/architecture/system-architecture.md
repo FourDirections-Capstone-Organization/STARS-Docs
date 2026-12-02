@@ -1,4 +1,7 @@
-# System Architecture & Request Pipeline
+﻿---
+title: "System Architecture & Request Pipeline"
+description: "STARS technical documentation — System Architecture & Request Pipeline"
+---
 
 STARS is structured as a decoupled three-tier web application separating the browser SPA (`frontend/`), the REST API and domain services (`backend/`), relational persistence (`PostgreSQL 16`), and external machine-to-machine (M2M) integrations.
 
@@ -12,7 +15,7 @@ flowchart TD
     API["STARS Backend API\nASP.NET Core 9 (Kestrel 64-bit)"]
     DB[("PostgreSQL 16\n36 Domain Tables")]
     AI["Groq Cloud API\nLLaMA 3.3 70B"]
-    EXT["External Integrations\nDMS • FOMS • Speedex SSO"]
+    EXT["External Integrations\nDMS â€¢ FOMS â€¢ Speedex SSO"]
 
     FE -->|"HTTPS REST / JSON"| API
     API -->|"EF Core 9 / Npgsql Pool"| DB
@@ -90,3 +93,4 @@ During startup (`backend/Program.cs`), the backend executes a non-crashing boots
 | `TaskManagement` | Task FSM, subtasks, attachments, comments, templates, Groq suitability, duplicate detection |
 | `UserAccountManagement` | Employee 201 administration, credential provisioning, deactivation/archiving |
 | `Utilities` | `CorsPolicyHelper.cs`, `TokenHasher.cs`, `FileSignatureValidator.cs` |
+

@@ -1,4 +1,7 @@
-# Environment Configuration
+﻿---
+title: "Environment Configuration"
+description: "STARS technical documentation — Environment Configuration"
+---
 
 All sensitive credentials, connection strings, and service endpoints are externalized from source control and bound at runtime via environment variables. Use `.env.example` in the repository root as the baseline template.
 
@@ -44,15 +47,12 @@ All sensitive credentials, connection strings, and service endpoints are externa
 
 ## Sample `.env` File
 
-{% code title=".env.example" %}
-```dotenv
-# Backend JWT Configuration
+`$lang title=".env.example"
 JWT_KEY=YOUR_JWT_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG
 JwtSettings__SecretKey=YOUR_JWT_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG
 JwtSettings__Issuer=STARS.API
 JwtSettings__Audience=STARS.Client
 
-# SMTP Email Configuration
 SmtpSettings__Host=smtp.gmail.com
 SmtpSettings__Port=587
 SmtpSettings__Username=YOUR_SMTP_EMAIL_ADDRESS
@@ -60,15 +60,13 @@ SmtpSettings__Password=YOUR_SMTP_APP_PASSWORD
 SmtpSettings__FromEmail=noreply@stars.com
 SmtpSettings__FromName=STARS System
 
-# Database Connection String
 ConnectionStrings__DefaultConnection=Host=localhost;Port=5432;Database=stars_backend_db;Username=postgres;Password=postgres
 
-# Application URLs
 AppSettings__FrontendUrl=https://localhost:5173
 VITE_API_URL=https://localhost:5100
 ```
-{% endcode %}
 
-{% hint style="warning" %}
-Do not commit `.env` files containing live credentials to version control. In Azure App Service, configure these keys under **Settings → Environment variables**.
-{% endhint %}
+:::caution
+Do not commit `.env` files containing live credentials to version control. In Azure App Service, configure these keys under **Settings â†’ Environment variables**.
+:::
+
