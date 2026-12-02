@@ -15,14 +15,11 @@ All sensitive credentials, connection strings, and service endpoints are externa
 | `JwtSettings__Issuer` | Token issuer claim (`iss`). | `STARS.API` |
 | `JwtSettings__Audience` | Token audience claim (`aud`). | `STARS.Client` |
 
-### Database Connections
+### Database Connection
 
 | Variable | Description | Example / Notes |
 | :--- | :--- | :--- |
 | `ConnectionStrings__DefaultConnection` | Npgsql connection string for PostgreSQL 16. | `Host=localhost;Port=5432;Database=stars_backend_db;Username=postgres;Password=postgres` |
-| `Neo4jSettings__Uri` | Optional graph database Bolt URI. | `bolt://localhost:7687` |
-| `Neo4jSettings__User` | Graph database username. | `neo4j` |
-| `Neo4jSettings__Password` | Graph database password. | Store in secret manager for production. |
 
 ### SMTP Email Delivery
 
