@@ -26,7 +26,9 @@ http://localhost:5100/scalar/v1
 
 ## Endpoint Reference by Domain
 
-### 1. Authentication & Onboarding (`AuthController.cs`, `EmailVerificationController.cs`)
+### 1. Authentication & Onboarding
+
+> **Controllers:** `AuthController.cs`, `EmailVerificationController.cs`
 
 | Method | Route | Description |
 | :--- | :--- | :--- |
@@ -49,7 +51,9 @@ http://localhost:5100/scalar/v1
 
 ---
 
-### 2. Users, Roles & Organization (`UserController`, `ProfileController`, `RoleController`, `DepartmentController`, `TeamController`, `JobPositionController`, `HierarchyController`, `TransferController`)
+### 2. Users, Roles & Organization
+
+> **Controllers:** `UserController.cs`, `ProfileController.cs`, `RoleController.cs`, `DepartmentController.cs`, `TeamController.cs`, `JobPositionController.cs`, `HierarchyController.cs`, `TransferController.cs`
 
 | Method | Route | Description |
 | :--- | :--- | :--- |
@@ -70,7 +74,9 @@ http://localhost:5100/scalar/v1
 
 ---
 
-### 3. Tasks, Comments, Attachments & Templates (`TaskController`, `TaskCommentController`, `AttachmentController`, `TaskTemplateController`, `DuplicateController`)
+### 3. Tasks, Comments & Attachments
+
+> **Controllers:** `TaskController.cs`, `TaskCommentController.cs`, `AttachmentController.cs`, `TaskTemplateController.cs`, `DuplicateController.cs`
 
 | Method | Route | Description |
 | :--- | :--- | :--- |
@@ -85,7 +91,9 @@ http://localhost:5100/scalar/v1
 
 ---
 
-### 4. AI Suitability, SLA Risk, KPIs, Evaluations & Reporting
+### 4. AI, Analytics, KPIs & Reporting
+
+> **Controllers:** `SuitabilityController.cs`, `RecommendationController.cs`, `ExpertSystemConfigController.cs`, `SlaRiskController.cs`, `AnalyticsBiomarkerController.cs`, `DashboardController.cs`, `KpiController.cs`, `PerformanceEvaluationController.cs`, `ReportController.cs`, `AuditLogController.cs`, `NotificationController.cs`, `NotificationSettingsController.cs`, `AnnouncementController.cs`
 
 | Method | Route | Description |
 | :--- | :--- | :--- |
