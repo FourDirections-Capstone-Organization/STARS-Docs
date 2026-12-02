@@ -21,11 +21,9 @@ The system consists of an **ASP.NET Core 9 Web API** (`backend/`) backed by **Po
 
 ## Quick Links
 
-{% hint style="info" %}
-**Source Repository:** [FourDirections-Capstone-Organization/STARS](https://github.com/FourDirections-Capstone-Organization/STARS)  
-**CI/CD Pipeline Dashboard:** [STARS CI/CD Observability](https://fourdirections-capstone-organization.github.io/stars-cicd-dashboard/)  
-**Interactive OpenAPI Docs (Local):** `http://localhost:5100/scalar/v1`
-{% endhint %}
+* **Source Repository:** [FourDirections-Capstone-Organization/STARS](https://github.com/FourDirections-Capstone-Organization/STARS)
+* **CI/CD Pipeline Dashboard:** [STARS CI/CD Observability](https://fourdirections-capstone-organization.github.io/stars-cicd-dashboard/)
+* **Interactive OpenAPI Docs (Local):** `http://localhost:5100/scalar/v1`
 
 ## Project Team
 
