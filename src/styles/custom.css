@@ -105,24 +105,71 @@ h1, h2, h3, h4, .site-title {
   letter-spacing: -0.02em;
 }
 
-.sl-markdown-content h1 { font-size: var(--sl-text-h1); font-weight: 700; }
-.sl-markdown-content h2 { font-size: var(--sl-text-h2); font-weight: 700; margin-top: 2rem; }
-.sl-markdown-content h3 { font-size: var(--sl-text-h3); font-weight: 600; margin-top: 1.5rem; }
-.sl-markdown-content p,
+.sl-markdown-content h1 {
+  font-size: var(--sl-text-h1);
+  font-weight: 700;
+  margin-bottom: 1.25rem;
+}
+.sl-markdown-content h2 {
+  font-size: var(--sl-text-h2);
+  font-weight: 700;
+  margin-top: 2.5rem;
+  margin-bottom: 0.85rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+:root[data-theme='light'] .sl-markdown-content h2 {
+  border-bottom-color: rgba(15, 23, 42, 0.08);
+}
+.sl-markdown-content h3 {
+  font-size: var(--sl-text-h3);
+  font-weight: 600;
+  margin-top: 1.85rem;
+  margin-bottom: 0.65rem;
+}
+.sl-markdown-content p {
+  font-size: var(--sl-text-base);
+  line-height: 1.72;
+  margin-bottom: 1rem;
+}
+.sl-markdown-content ul,
+.sl-markdown-content ol {
+  margin-top: 0.6rem;
+  margin-bottom: 1.15rem;
+  padding-left: 1.4rem;
+}
 .sl-markdown-content li {
   font-size: var(--sl-text-base);
-  line-height: var(--sl-line-height);
+  line-height: 1.7;
+  margin-top: 0.45rem;
+}
+.sl-markdown-content hr {
+  margin: 2.25rem 0;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.sl-markdown-content blockquote {
+  margin: 1.25rem 0;
+  padding: 0.75rem 1rem;
 }
 
-/* Compact, scannable tables */
+/* Comfortable, scannable tables */
 .sl-markdown-content table {
-  font-size: 0.84rem;
+  font-size: 0.85rem;
+  margin: 1.35rem 0 1.65rem;
+}
+.sl-markdown-content th,
+.sl-markdown-content td {
+  padding: 0.65rem 0.9rem;
+  line-height: 1.55;
 }
 .sl-markdown-content th {
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
+}
+.expressive-code {
+  margin: 1.35rem 0 1.5rem !important;
 }
 
 /* Distinct inline code styling for file paths, classes, routes, and env vars */
