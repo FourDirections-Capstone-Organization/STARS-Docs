@@ -47,7 +47,7 @@ All sensitive credentials, connection strings, and service endpoints are externa
 
 ## Sample `.env` File
 
-`$lang title=".env.example"
+```dotenv title=".env.example"
 JWT_KEY=YOUR_JWT_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG
 JwtSettings__SecretKey=YOUR_JWT_SECRET_KEY_MINIMUM_32_CHARACTERS_LONG
 JwtSettings__Issuer=STARS.API
@@ -67,6 +67,6 @@ VITE_API_URL=https://localhost:5100
 ```
 
 :::caution
-Do not commit `.env` files containing live credentials to version control. In Azure App Service, configure these keys under **Settings â†’ Environment variables**.
+Do not commit `.env` files containing live credentials to version control. In Azure App Service, configure these keys under **Settings → Environment variables**.
 :::
 

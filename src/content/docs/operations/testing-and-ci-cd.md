@@ -11,7 +11,7 @@ STARS maintains automated test suites across both backend and frontend layers to
 
 ### Backend Suite (`dotnet test`)
 
-`$lang title="PowerShell â€” Run Backend Tests"
+```powershell title="PowerShell - Run Backend Tests"
 dotnet test backend/Tests/Backend.Tests.csproj
 ```
 
@@ -19,7 +19,7 @@ dotnet test backend/Tests/Backend.Tests.csproj
 
 ### Frontend Suite (`Vitest` & `Playwright`)
 
-`$lang title="PowerShell â€” Run Frontend Unit & Component Tests"
+```powershell title="PowerShell - Run Frontend Unit & Component Tests"
 npm --prefix frontend test -- --run
 ```
 
@@ -50,7 +50,7 @@ STARS is deployed on **Azure App Service** (64-bit Linux container) backed by **
 * **AlwaysOn & HTTP/2.0:** Eliminates container cold starts and multiplexes concurrent API traffic.
 * **Connection & DbContext Pooling:** Uses `AddDbContextPool<AppDbContext>(poolSize: 80)` alongside tuned Npgsql pool settings:
 
-`$lang title="Npgsql Connection Pool Settings"
+```csharp title="Npgsql Connection Pool Settings"
 csb.MaxPoolSize = 75;
 csb.MinPoolSize = 10;
 csb.ConnectionLifetime = 300;

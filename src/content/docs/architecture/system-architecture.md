@@ -15,7 +15,7 @@ flowchart TD
     API["STARS Backend API\nASP.NET Core 9 (Kestrel 64-bit)"]
     DB[("PostgreSQL 16\n36 Domain Tables")]
     AI["Groq Cloud API\nLLaMA 3.3 70B"]
-    EXT["External Integrations\nDMS â€¢ FOMS â€¢ Speedex SSO"]
+    EXT["External Integrations\nDMS | FOMS | Speedex SSO"]
 
     FE -->|"HTTPS REST / JSON"| API
     API -->|"EF Core 9 / Npgsql Pool"| DB

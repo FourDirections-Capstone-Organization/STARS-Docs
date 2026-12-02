@@ -1,7 +1,19 @@
-/* Modernized Starlight Typography & Distinct Code Styling */
+/* Refined Modern Documentation Typography & Scale */
 :root {
-  --sl-font: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sl-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Tighter, cleaner modern documentation type scale */
+  --sl-text-base: 0.9125rem;
+  --sl-text-sm: 0.8125rem;
+  --sl-text-xs: 0.75rem;
+  --sl-text-h1: 1.85rem;
+  --sl-text-h2: 1.32rem;
+  --sl-text-h3: 1.08rem;
+  --sl-text-h4: 0.96rem;
+  --sl-line-height: 1.65;
+  --sl-line-height-headings: 1.25;
+
   --sl-color-accent-low: #172554;
   --sl-color-accent: #3b82f6;
   --sl-color-accent-high: #93c5fd;
@@ -13,16 +25,48 @@
   --sl-color-accent-high: #1e3a8a;
 }
 
+body {
+  font-family: var(--sl-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Crisp geometric headings */
+h1, h2, h3, h4, .site-title {
+  font-family: 'Plus Jakarta Sans', var(--sl-font);
+  letter-spacing: -0.02em;
+}
+
+.sl-markdown-content h1 { font-size: var(--sl-text-h1); font-weight: 700; }
+.sl-markdown-content h2 { font-size: var(--sl-text-h2); font-weight: 700; margin-top: 2rem; }
+.sl-markdown-content h3 { font-size: var(--sl-text-h3); font-weight: 600; margin-top: 1.5rem; }
+.sl-markdown-content p,
+.sl-markdown-content li {
+  font-size: var(--sl-text-base);
+  line-height: var(--sl-line-height);
+}
+
+/* Compact, scannable tables */
+.sl-markdown-content table {
+  font-size: 0.84rem;
+}
+.sl-markdown-content th {
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
 /* Distinct inline code styling for file paths, classes, routes, and env vars */
 .sl-markdown-content :not(pre) > code {
   font-family: var(--sl-font-mono);
-  font-size: 0.86em;
+  font-size: 0.82em;
   font-weight: 500;
-  padding: 0.16rem 0.42rem;
-  border-radius: 0.35rem;
-  background-color: rgba(59, 130, 246, 0.14);
+  padding: 0.12rem 0.38rem;
+  border-radius: 0.3rem;
+  background-color: rgba(59, 130, 246, 0.13);
   color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.28);
+  border: 1px solid rgba(59, 130, 246, 0.26);
 }
 
 :root[data-theme='light'] .sl-markdown-content :not(pre) > code {
@@ -31,11 +75,17 @@
   border-color: #bfdbfe;
 }
 
+/* Smaller, cleaner code block font size */
+.expressive-code pre {
+  font-size: 0.82rem !important;
+  line-height: 1.55 !important;
+}
+
 /* Clean Mermaid diagram container */
 .mermaid-diagram {
   display: flex;
   justify-content: center;
-  padding: 1.25rem;
+  padding: 1.15rem;
   margin: 1.25rem 0;
   border-radius: 0.75rem;
   border: 1px solid var(--sl-color-gray-5);

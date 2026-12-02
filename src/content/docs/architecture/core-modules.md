@@ -36,10 +36,10 @@ flowchart LR
 
 STARS ranks candidate employees for task assignment using a weighted multi-factor model (`SuitabilityController.cs`, `RecommendationController.cs`):
 
-`$lang title="Suitability Scoring Formula"
-Suitability Score = (0.35 Ã— Workload Factor)
-                  + (0.25 Ã— Experience Factor)
-                  + (0.40 Ã— Recommendation Score)
+```text title="Suitability Scoring Formula"
+Suitability Score = (0.35 * Workload Factor)
+                  + (0.25 * Experience Factor)
+                  + (0.40 * Recommendation Score)
 ```
 
 * **Workload Factor (`0.35`):** Inversely proportional to the candidate's active task count (`Pending`, `InProgress`, `InReview`).

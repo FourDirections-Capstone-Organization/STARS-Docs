@@ -21,7 +21,7 @@ STARS can be run either as a containerized stack using **Docker Compose** (recom
 
 The root `docker-compose.yml` orchestrates four services: `db` (PostgreSQL 16), `backend` (ASP.NET Core 9), `frontend` (React SPA via Nginx), and `pgadmin`.
 
-`$lang title="PowerShell â€” Clone and Start Stack"
+```powershell title="PowerShell - Clone and Start Stack"
 git clone https://github.com/FourDirections-Capstone-Organization/STARS.git
 cd STARS
 
@@ -34,7 +34,7 @@ docker compose ps
 
 To inspect service logs:
 
-`$lang title="PowerShell â€” Stream Logs"
+```powershell title="PowerShell - Stream Logs"
 docker compose logs -f backend
 docker compose logs -f frontend
 ```
@@ -45,7 +45,7 @@ docker compose logs -f frontend
 
 ### 1. Start the Backend API
 
-`$lang title="PowerShell â€” Run ASP.NET Core 9 API"
+```powershell title="PowerShell - Run ASP.NET Core 9 API"
 cd backend
 dotnet restore
 dotnet run --project Backend.csproj
@@ -53,7 +53,7 @@ dotnet run --project Backend.csproj
 
 ### 2. Start the Frontend SPA
 
-`$lang title="PowerShell â€” Run Vite Dev Server"
+```powershell title="PowerShell - Run Vite Dev Server"
 cd frontend
 npm install
 npm run dev

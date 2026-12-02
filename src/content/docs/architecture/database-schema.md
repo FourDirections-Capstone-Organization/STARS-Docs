@@ -78,7 +78,7 @@ STARS persists all operational, analytical, and integration state in **PostgreSQ
 ### Runtime Pool Defaults (`backend/Program.cs`)
 If not explicitly overridden in the connection string, `Program.cs` enforces the following Npgsql pool parameters alongside EF Core's `AddDbContextPool<AppDbContext>(poolSize: 80)`:
 
-`$lang title="backend/Program.cs â€” Npgsql Connection Pool Defaults"
+```csharp title="backend/Program.cs - Npgsql Connection Pool Defaults"
 csb.MaxPoolSize = 75;
 csb.MinPoolSize = 10;
 csb.ConnectionLifetime = 300;
