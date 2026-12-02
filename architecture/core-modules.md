@@ -7,19 +7,16 @@
 Task progression is governed by a strict finite state machine (FSM) enforced at the service layer (`backend/Modules/TaskManagement/`):
 
 ```mermaid
-stateDiagram-v2
-    [*] --> Pending
-    Pending --> InProgress : Start
-    InProgress --> InReview : Submit for Review
-    InProgress --> OnHold : Hold
-    OnHold --> InProgress : Resume
-    InReview --> Completed : Approve
-    InReview --> InProgress : Push-Back (Remarks Required)
-    Pending --> Cancelled : Cancel
-    InProgress --> Cancelled : Cancel
-    InReview --> Cancelled : Cancel
-    Completed --> [*]
-    Cancelled --> [*]
+flowchart LR
+    subgraph Active["Active Task States"]
+        P["Pending"] -->|"Start"| IP["In Progress"]
+        IP -->|"Submit"| IR["In Review"]
+        IR -->|"Push-Back"| IP
+        IP <-->|"Hold / Resume"| OH["On Hold"]
+    end
+
+    IR -->|"Approve"| C["Completed"]
+    Active -->|"Cancel"| X["Cancelled"]
 ```
 
 * **Approval & Push-Back:** Coordinators and Managers approve reviewed tasks or return them to `In Progress` with mandatory revision remarks.
