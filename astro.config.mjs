@@ -10,7 +10,7 @@ export default defineConfig({
   base: isVercel ? '/' : '/STARS-Docs',
   integrations: [
     starlight({
-      title: 'STARS Docs',
+      title: 'STARS Documentation',
       description: 'Comprehensive technical documentation for STARS — Speedex Task Allocation and Recommendation System.',
       customCss: ['./src/styles/custom.css'],
       social: [
