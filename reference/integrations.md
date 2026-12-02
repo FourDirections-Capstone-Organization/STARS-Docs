@@ -2,6 +2,18 @@
 
 STARS exchanges operational data with **DMS**, **FOMS**, and **Speedex Central SSO** over HTTPS using machine-to-machine (M2M) endpoints and unified identity claims.
 
+```mermaid
+flowchart LR
+    STARS["STARS Backend API"]
+    DMS["DMS\nDelivery Management"]
+    FOMS["FOMS\nFinancial Operations"]
+    SSO["Speedex Central SSO"]
+
+    STARS <-->|"Dispatch, Waybills, Webhooks & POD"| DMS
+    STARS <-->|"Endorsements, AR Sync & Liquidation"| FOMS
+    SSO -->|"SSO Token Handshake & Logout"| STARS
+```
+
 ---
 
 ## 1. Delivery Management System (DMS)

@@ -29,6 +29,16 @@ The STARS frontend (`frontend/`) is a **React 18.3 / TypeScript 5.6** Single Pag
 
 ## Authentication & Token Refresh Pipeline (`frontend/src/main.tsx`)
 
+```mermaid
+flowchart LR
+    REQ["API Request\nBearer JWT"] --> CHECK{"HTTP 401?"}
+    CHECK -->|"No"| OK["Return Response"]
+    CHECK -->|"SESSION_TERMINATED / TIMEOUT"| SSO["Redirect to Speedex SSO"]
+    CHECK -->|"SESSION_SUPERSEDED"| MODAL["Show Concurrent Session Modal"]
+    CHECK -->|"Access Token Expired"| QUEUE["Single-Flight Refresh Queue"]
+    QUEUE -->|"POST /api/auth/refresh-token"| REPLAY["Replay Queued Requests"]
+```
+
 All outgoing API requests attach the Bearer access token from `localStorage.getItem('authToken')`. Responses pass through a centralized Axios response interceptor implementing **single-flight token refresh** and **session state handling**:
 
 1. **Heartbeat Exclusion:** Requests carrying the `X-Heartbeat` header bypass retry/redirect handling.

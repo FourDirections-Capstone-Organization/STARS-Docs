@@ -6,32 +6,18 @@ STARS is structured as a decoupled three-tier web application separating the bro
 
 ## High-Level Topology
 
-```text
-┌────────────────────────────────────────────────────────┐
-│                     STARS FRONTEND                     │
-│     React 18 + TypeScript + Vite 8 SPA (Nginx)         │
-│   - MUI / Recharts / Tabler     - React Router 7       │
-│   - Axios Single-Flight Refresh - Inactivity Watcher   │
-└───────────────────────────┬────────────────────────────┘
-                            │ HTTPS (REST API / JSON)
-                            ▼
-┌────────────────────────────────────────────────────────┐
-│                      STARS BACKEND                     │
-│        ASP.NET Core 9 Web API (Kestrel 64-bit)         │
-│   - Claims-based JWT RBAC      - RateLimiter Shield    │
-│   - SecurityHeaders Middleware - IMemoryCache Probes   │
-│   - DbContext Pooling (80)     - Response Compression  │
-│   - Session Timeout Guard      - Global Error Handler  │
-└───────┬───────────────────┬───────────────────┬────────┘
-        │                   │                   │
-        │ EF Core 9/Npgsql  │ HTTPS API         │ HTTPS / M2M
-        ▼                   ▼                   ▼
-┌───────────────────┐ ┌───────────────────┐ ┌─────────────────────────┐
-│   PostgreSQL 16   │ │  Groq Cloud API   │ │  External Integrations  │
-│ (Relational OLTP) │ │ (LLaMA 3.3 70B)   │ │ - Speedex Central SSO   │
-│ - 36 Domain Tables│ │ - Suitability     │ │ - DMS API & Webhooks    │
-│ - Composite Index │ │ - SLA Risk        │ │ - FOMS AR & Ledger Sync │
-└───────────────────┘ └───────────────────┘ └─────────────────────────┘
+```mermaid
+flowchart TD
+    FE["STARS Frontend\nReact 18 + TypeScript + Vite 8 (Nginx)"]
+    API["STARS Backend API\nASP.NET Core 9 (Kestrel 64-bit)"]
+    DB[("PostgreSQL 16\n36 Domain Tables")]
+    AI["Groq Cloud API\nLLaMA 3.3 70B"]
+    EXT["External Integrations\nDMS • FOMS • Speedex SSO"]
+
+    FE -->|"HTTPS REST / JSON"| API
+    API -->|"EF Core 9 / Npgsql Pool"| DB
+    API -->|"Suitability & SLA Rationale"| AI
+    API <-->|"HTTPS M2M & Webhooks"| EXT
 ```
 
 ---
